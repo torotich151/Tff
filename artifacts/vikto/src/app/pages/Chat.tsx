@@ -10,6 +10,8 @@ import {
 import { CallingModal } from "../components/CallingModal";
 import { ForwardModal } from "../components/ForwardModal";
 import { compressImages } from "../utils/imageCompress";
+import { FeatureGate } from "../components/FeatureGate";
+import { useApp, hasTier } from "../context/AppContext";
 
 const INBOX_THEMES = [
   { id: "default", name: "Default", class: "bg-gray-50", preview: "#f9fafb" },
@@ -445,12 +447,16 @@ export function Chat() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button className="text-white p-1" onClick={() => setCallModal("audio")}>
-                <Phone className="w-5 h-5" />
-              </button>
-              <button className="text-white p-1" onClick={() => setCallModal("video")}>
-                <Video className="w-5 h-5" />
-              </button>
+              <FeatureGate tier="premium" feature="Voice Calls" description="Make free voice calls to any ChatMe user. Requires Premium or above.">
+                <button className="text-white p-1" onClick={() => setCallModal("audio")}>
+                  <Phone className="w-5 h-5" />
+                </button>
+              </FeatureGate>
+              <FeatureGate tier="premium" feature="Video Calls" description="HD face-to-face video calls, up to 1 hour. Requires Premium or above.">
+                <button className="text-white p-1" onClick={() => setCallModal("video")}>
+                  <Video className="w-5 h-5" />
+                </button>
+              </FeatureGate>
               <div className="relative">
                 <button className="text-white p-1" onClick={() => setShowMoreMenu(!showMoreMenu)}>
                   <MoreVertical className="w-5 h-5" />
@@ -763,13 +769,15 @@ export function Chat() {
                 <Send className="w-5 h-5 text-white" />
               </button>
             ) : (
-              <button
-                onMouseDown={startRecording}
-                onTouchStart={startRecording}
-                className="w-10 h-10 bg-gradient-to-r from-[#E91E63] to-[#FF5722] rounded-full flex items-center justify-center shadow-md flex-shrink-0"
-              >
-                <Mic className="w-5 h-5 text-white" />
-              </button>
+              <FeatureGate tier="plus" feature="Voice Messages" description="Send voice messages up to 5 minutes. Requires Plus or above.">
+                <button
+                  onMouseDown={startRecording}
+                  onTouchStart={startRecording}
+                  className="w-10 h-10 bg-gradient-to-r from-[#E91E63] to-[#FF5722] rounded-full flex items-center justify-center shadow-md flex-shrink-0"
+                >
+                  <Mic className="w-5 h-5 text-white" />
+                </button>
+              </FeatureGate>
             )}
           </div>
         )}

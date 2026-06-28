@@ -3,8 +3,10 @@ import { useNavigate } from "react-router";
 import {
   ArrowLeft, X, Image as ImageIcon, Video, Smile, MapPin, Users,
   ChevronDown, CheckCircle, Hash, Globe, Lock, UserCheck, Search, Music, Sliders,
+  Crown,
 } from "lucide-react";
 import { compressImages, IMAGE_THEMES } from "../utils/imageCompress";
+import { useApp, hasTier } from "../context/AppContext";
 
 const FEELINGS = [
   { emoji: "😊", label: "Happy" }, { emoji: "😢", label: "Sad" },
@@ -60,10 +62,14 @@ const MOCK_FOLLOWERS = [
 ];
 
 type Privacy = "public" | "friends" | "private";
-const MAX_PHOTOS = 10;
 
 export function CreatePost() {
   const navigate = useNavigate();
+  const { subscriptionTier } = useApp();
+
+  const MAX_PHOTOS = hasTier(subscriptionTier, "premium") ? 20 : hasTier(subscriptionTier, "plus") ? 8 : 4;
+  const MAX_CHARS = hasTier(subscriptionTier, "premium") ? 5000 : hasTier(subscriptionTier, "plus") ? 1000 : 500;
+
   const fileRef = useRef<HTMLInputElement>(null);
   const [caption, setCaption] = useState("");
   const [selectedFiles, setSelectedFiles] = useState<string[]>([]);

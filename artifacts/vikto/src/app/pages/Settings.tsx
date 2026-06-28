@@ -3,9 +3,10 @@ import { useNavigate, Link } from "react-router";
 import {
   ArrowLeft, ChevronRight, Lock, Bell, Moon, Globe, Shield, Download,
   Eye, UserX, Activity, LogOut, CreditCard, Star, User, Users, MessageCircle,
+  Crown, Zap, Sparkles, Building2, Check,
 } from "lucide-react";
 import { AccountSwitcher } from "../components/AccountSwitcher";
-import { useApp } from "../context/AppContext";
+import { useApp, hasTier, TIER_META, TIER_ORDER, SubscriptionTier } from "../context/AppContext";
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -24,9 +25,26 @@ function SectionHeader({ title }: { title: string }) {
   );
 }
 
+const TIER_ICONS: Record<SubscriptionTier, React.ElementType> = {
+  free: Star, plus: Zap, premium: Crown, creator: Sparkles, business: Building2, enterprise: Globe,
+};
+
+const TIER_PERKS: Record<SubscriptionTier, string[]> = {
+  free: ["Unlimited posts & DMs", "Public/private toggle", "Basic search & discovery"],
+  plus: ["Animated profile + 3 links", "Voice messages & 1080p video", "Edit posts & 30% fewer ads"],
+  premium: ["Blue verified ✓ badge", "Video & voice calls + E2EE", "90% ad-free + live streaming"],
+  creator: ["Advanced analytics dashboard", "Unlimited paid subscriptions", "+30% algorithm reach boost"],
+  business: ["Gold ⭐ business badge", "Full e-commerce shop tab", "Team workspace (50 members)"],
+  enterprise: ["Agency dashboard (100+ accounts)", "White-label & custom dev", "SOC 2 & dedicated engineering"],
+};
+
+const MONTHLY_PRICES: Record<SubscriptionTier, string> = {
+  free: "Free", plus: "$4/mo", premium: "$10/mo", creator: "$20/mo", business: "$79/mo", enterprise: "Custom",
+};
+
 export function Settings() {
   const navigate = useNavigate();
-  const { darkMode, toggleDarkMode, language } = useApp();
+  const { darkMode, toggleDarkMode, subscriptionTier } = useApp();
   const [showAccountSwitcher, setShowAccountSwitcher] = useState(false);
   const [privateAccount, setPrivateAccount] = useState(false);
   const [activityStatus, setActivityStatus] = useState(true);
@@ -35,7 +53,14 @@ export function Settings() {
   const [storyNotifications, setStoryNotifications] = useState(true);
   const [emailNotifications, setEmailNotifications] = useState(false);
 
-  const currentLanguage = { en: "English", hy: "Հայերեն", ru: "Русский", fr: "Français", es: "Español", ar: "العربية" }[language] || "English";
+  const meta = TIER_META[subscriptionTier];
+  const TierIcon = TIER_ICONS[subscriptionTier];
+  const tierIdx = TIER_ORDER.indexOf(subscriptionTier);
+  const nextTier = tierIdx < TIER_ORDER.length - 1 ? TIER_ORDER[tierIdx + 1] : null;
+  const nextMeta = nextTier ? TIER_META[nextTier] : null;
+
+  const isPremium = hasTier(subscriptionTier, "premium");
+  const currentLanguage = "English";
 
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-950" style={{ paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom))" }}>
@@ -47,21 +72,116 @@ export function Settings() {
       {showAccountSwitcher && <AccountSwitcher onClose={() => setShowAccountSwitcher(false)} />}
 
       <div className="p-4 space-y-4">
-        {/* Profile */}
+        {/* Profile card */}
         <Link to="/profile" className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm flex items-center gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-          <img src="https://i.pravatar.cc/150?img=30" alt="Profile" className="w-14 h-14 rounded-full object-cover border-2 border-pink-500 flex-shrink-0" />
+          <div className="relative flex-shrink-0">
+            <img src="https://i.pravatar.cc/150?img=30" alt="Profile" className="w-14 h-14 rounded-full object-cover border-2 border-pink-500" />
+            {isPremium && (
+              <div className="absolute -bottom-0.5 -right-0.5">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" fill="#1877F2" />
+                  <path d="M8 12l2.5 2.5L16 9" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            )}
+          </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1">
               <p className="font-bold text-gray-900 dark:text-white">Armenam</p>
-              <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" fill="#1877F2" />
-                <path d="M8 12l2.5 2.5L16 9" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
             </div>
             <p className="text-sm text-gray-500 dark:text-gray-400">@armenam244 · View profile</p>
           </div>
           <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
         </Link>
+
+        {/* ── Subscription section — fully dynamic ── */}
+        <div className="rounded-2xl shadow-sm overflow-hidden bg-white dark:bg-gray-800">
+          <SectionHeader title="Subscription" />
+
+          {/* Current tier card */}
+          <div className="p-4" style={{ background: "linear-gradient(135deg,#1a1a2e 0%,#16213e 100%)" }}>
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
+                style={{ background: `linear-gradient(135deg,${meta.color},${meta.color}88)` }}>
+                <TierIcon className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className="font-bold text-white">{meta.name}</p>
+                  {subscriptionTier !== "free" && (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: `${meta.color}55` }}>
+                      {meta.badge} ACTIVE
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm font-semibold mt-0.5" style={{ color: meta.color }}>
+                  {MONTHLY_PRICES[subscriptionTier]}
+                </p>
+              </div>
+              {nextTier && nextMeta && (
+                <button
+                  onClick={() => navigate("/pricing")}
+                  className="flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full text-white"
+                  style={{ background: `linear-gradient(135deg,${nextMeta.color},${nextMeta.color}cc)` }}
+                >
+                  ↑ {nextMeta.name}
+                </button>
+              )}
+            </div>
+
+            {/* Current plan perks */}
+            <div className="space-y-1.5 mb-3">
+              {TIER_PERKS[subscriptionTier].map((perk) => (
+                <div key={perk} className="flex items-center gap-2">
+                  <Check className="w-3.5 h-3.5 flex-shrink-0" style={{ color: meta.color }} />
+                  <span className="text-white/65 text-xs">{perk}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Progress bar to next tier */}
+            {nextTier && (
+              <div className="mb-3">
+                <div className="flex items-center justify-between text-[10px] text-white/40 mb-1">
+                  <span>{meta.name}</span>
+                  <span>{TIER_META[nextTier].name}</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{
+                      width: `${((tierIdx + 1) / TIER_ORDER.length) * 100}%`,
+                      background: `linear-gradient(90deg,${meta.color},${meta.color}bb)`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
+            <button
+              onClick={() => navigate("/pricing")}
+              className="w-full py-2.5 rounded-xl font-bold text-white text-xs border border-white/15 hover:bg-white/5 transition-colors"
+            >
+              {subscriptionTier === "free" ? "Upgrade Plan →" : "Manage / Change Plan →"}
+            </button>
+          </div>
+
+          {/* Manage Plan row */}
+          <div className="border-t border-gray-100 dark:border-gray-700">
+            <Link to="/pricing" className="flex items-center justify-between px-4 py-3.5 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
+                  <CreditCard className="w-5 h-5 text-indigo-500" />
+                </div>
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">View All Plans</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">Compare features & pricing</p>
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
+            </Link>
+          </div>
+        </div>
 
         {/* Account */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden">
@@ -110,33 +230,6 @@ export function Settings() {
               </div>
               <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
             </Link>
-          </div>
-        </div>
-
-        {/* Subscription */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden">
-          <SectionHeader title="Subscription" />
-          <div className="px-4 py-4 flex items-center gap-4" style={{ background: "linear-gradient(135deg,#1a1a2e 0%,#16213e 100%)" }}>
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center flex-shrink-0">
-              <Star className="w-6 h-6 text-white fill-white" />
-            </div>
-            <div className="flex-1">
-              <p className="font-bold text-white">ChatMe Premium</p>
-              <p className="text-xs text-white/60">Unlock exclusive features</p>
-            </div>
-            <button className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold text-xs px-4 py-2 rounded-full flex-shrink-0">Upgrade</button>
-          </div>
-          <div className="border-t border-gray-100 dark:border-gray-700">
-            <div className="flex items-center justify-between px-4 py-3.5">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0"><CreditCard className="w-5 h-5 text-indigo-500" /></div>
-                <div>
-                  <p className="font-medium text-gray-900 dark:text-white">Manage Plan</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">View and manage your subscription</p>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
-            </div>
           </div>
         </div>
 
@@ -285,7 +378,7 @@ export function Settings() {
           <span>Log Out</span>
         </button>
 
-        <p className="text-center text-xs text-gray-400 dark:text-gray-600">ChatMe v1.0.0</p>
+        <p className="text-center text-xs text-gray-400 dark:text-gray-600">ChatMe v1.0.0 · {meta.name} plan</p>
       </div>
     </div>
   );
