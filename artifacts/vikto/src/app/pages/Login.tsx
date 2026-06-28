@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Eye, EyeOff, Mail, Lock, ArrowLeft } from "lucide-react";
+import { useApp } from "../context/AppContext";
 
 const AppLogo = () => (
   <div className="flex flex-col items-center mb-8">
@@ -19,38 +20,9 @@ const AppLogo = () => (
   </div>
 );
 
-const GlassInput = ({
-  label, icon: Icon, type = "text", value, onChange, placeholder, required, rightSlot, hint
-}: {
-  label: string; icon: React.ElementType; type?: string; value: string;
-  onChange: (v: string) => void; placeholder: string; required?: boolean;
-  rightSlot?: React.ReactNode; hint?: React.ReactNode;
-}) => (
-  <div>
-    <div className="flex items-center justify-between mb-1.5">
-      <label className="text-white/50 text-xs font-medium uppercase tracking-wide">{label}</label>
-      {hint}
-    </div>
-    <div className="relative">
-      <Icon className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" style={{ width: 17, height: 17 }} />
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="w-full border border-white/15 text-white placeholder:text-white/25 rounded-xl pl-11 pr-12 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E91E63]/70 focus:border-transparent transition-all"
-        style={{ background: "rgba(255,255,255,0.06)" }}
-        required={required}
-      />
-      {rightSlot && (
-        <div className="absolute right-4 top-1/2 -translate-y-1/2">{rightSlot}</div>
-      )}
-    </div>
-  </div>
-);
-
 export function Login() {
   const navigate = useNavigate();
+  const { login } = useApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -63,7 +35,8 @@ export function Login() {
     setLoading(true);
     await new Promise((r) => setTimeout(r, 1300));
     setLoading(false);
-    navigate("/");
+    login();
+    navigate("/", { replace: true });
   };
 
   return (
@@ -101,34 +74,47 @@ export function Login() {
             )}
 
             <form onSubmit={handleLogin} className="space-y-4">
-              <GlassInput
-                label="Email"
-                icon={Mail}
-                type="email"
-                value={email}
-                onChange={setEmail}
-                placeholder="you@example.com"
-                required
-              />
-              <GlassInput
-                label="Password"
-                icon={Lock}
-                type={showPw ? "text" : "password"}
-                value={password}
-                onChange={setPassword}
-                placeholder="••••••••"
-                required
-                hint={
+              <div>
+                <label className="text-white/50 text-xs font-medium uppercase tracking-wide mb-1.5 block">Email</label>
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" style={{ width: 17, height: 17 }} />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    className="w-full border border-white/15 text-white placeholder:text-white/25 rounded-xl pl-11 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E91E63]/70 focus:border-transparent transition-all"
+                    style={{ background: "rgba(255,255,255,0.06)" }}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-white/50 text-xs font-medium uppercase tracking-wide">Password</label>
                   <Link to="/forgot-password" className="text-xs font-semibold text-[#E91E63] hover:text-pink-300 transition-colors">
                     Forgot password?
                   </Link>
-                }
-                rightSlot={
-                  <button type="button" onClick={() => setShowPw(!showPw)} className="text-white/30 hover:text-white/60 transition-colors">
+                </div>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" style={{ width: 17, height: 17 }} />
+                  <input
+                    type={showPw ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    className="w-full border border-white/15 text-white placeholder:text-white/25 rounded-xl pl-11 pr-12 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E91E63]/70 focus:border-transparent transition-all"
+                    style={{ background: "rgba(255,255,255,0.06)" }}
+                    required
+                  />
+                  <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
                     {showPw ? <EyeOff style={{ width: 17, height: 17 }} /> : <Eye style={{ width: 17, height: 17 }} />}
                   </button>
-                }
-              />
+                </div>
+              </div>
 
               <button
                 type="submit"

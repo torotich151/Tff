@@ -1,5 +1,6 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import { RootLayout } from "./layouts/RootLayout";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 import { Welcome } from "./pages/Welcome";
 import { Home } from "./pages/Home";
 import { Explore } from "./pages/Explore";
@@ -31,18 +32,40 @@ import { AppLanguage } from "./pages/AppLanguage";
 import { InboxPrivacy } from "./pages/InboxPrivacy";
 
 export const router = createBrowserRouter([
+  // ── Public / Auth routes ──────────────────────────────────────────────
   { path: "/welcome", Component: Welcome },
   { path: "/login", Component: Login },
   { path: "/signup", Component: Signup },
   { path: "/forgot-password", Component: ForgotPassword },
+  { path: "/terms", Component: Terms },
+  { path: "/privacy-policy", Component: PrivacyPolicy },
+
+  // ── Post-auth onboarding (requires login token but not full session) ──
   { path: "/profile-setup", Component: ProfileSetup },
   { path: "/suggested", Component: SuggestedUsers },
-  { path: "/story/:username", Component: StoryViewer },
-  { path: "/create-story", Component: CreateStory },
-  { path: "/reels", Component: Reels },
+
+  // ── Standalone routes (accessible once authenticated) ─────────────────
+  {
+    path: "/story/:username",
+    element: <ProtectedRoute><StoryViewer /></ProtectedRoute>,
+  },
+  {
+    path: "/create-story",
+    element: <ProtectedRoute><CreateStory /></ProtectedRoute>,
+  },
+  {
+    path: "/reels",
+    element: <ProtectedRoute><Reels /></ProtectedRoute>,
+  },
+
+  // ── Protected app shell ───────────────────────────────────────────────
   {
     path: "/",
-    Component: RootLayout,
+    element: (
+      <ProtectedRoute>
+        <RootLayout />
+      </ProtectedRoute>
+    ),
     children: [
       { index: true, Component: Home },
       { path: "explore", Component: Explore },
@@ -56,8 +79,6 @@ export const router = createBrowserRouter([
       { path: "edit-profile", Component: EditProfile },
       { path: "settings", Component: Settings },
       { path: "change-password", Component: ChangePassword },
-      { path: "terms", Component: Terms },
-      { path: "privacy-policy", Component: PrivacyPolicy },
       { path: "blocked-accounts", Component: BlockedAccounts },
       { path: "who-can-see", Component: WhoCanSee },
       { path: "download-data", Component: DownloadData },
@@ -66,4 +87,7 @@ export const router = createBrowserRouter([
       { path: "inbox-privacy", Component: InboxPrivacy },
     ],
   },
+
+  // ── Catch-all → welcome ───────────────────────────────────────────────
+  { path: "*", element: <Navigate to="/welcome" replace /> },
 ]);

@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router";
 import { Eye, EyeOff, Mail, Lock, ArrowLeft, CheckCircle, ShieldCheck } from "lucide-react";
+import { useApp } from "../context/AppContext";
 
 type Step = "form" | "otp";
 
@@ -31,9 +32,7 @@ function PasswordStrength({ password }: { password: string }) {
   const score = checks.filter((c) => c.ok).length;
   const color = score <= 1 ? "bg-red-500" : score === 2 ? "bg-orange-400" : score === 3 ? "bg-yellow-400" : "bg-green-400";
   const label = score <= 1 ? "Weak" : score === 2 ? "Fair" : score === 3 ? "Good" : "Strong";
-
   if (!password) return null;
-
   return (
     <div className="mt-2">
       <div className="flex gap-1 mb-1.5">
@@ -55,6 +54,7 @@ function PasswordStrength({ password }: { password: string }) {
 
 export function Signup() {
   const navigate = useNavigate();
+  const { login } = useApp();
   const [step, setStep] = useState<Step>("form");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -100,7 +100,8 @@ export function Signup() {
     setLoading(true);
     await new Promise((r) => setTimeout(r, 1100));
     setLoading(false);
-    navigate("/profile-setup");
+    login();
+    navigate("/profile-setup", { replace: true });
   };
 
   const handleResend = async () => {
@@ -143,14 +144,12 @@ export function Signup() {
         <div className="w-full max-w-sm">
           <AppLogo />
 
-          {/* ── STEP 1: Sign up form ── */}
           {step === "form" && (
             <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl">
               <h2 className="text-white text-xl font-bold mb-1">Create your account ✨</h2>
               <p className="text-white/40 text-sm mb-6">Join the ChatMe community</p>
 
               <form onSubmit={handleSignup} className="space-y-4">
-                {/* Email */}
                 <div>
                   <label className="text-white/50 text-xs font-medium uppercase tracking-wide mb-1.5 block">Email</label>
                   <div className="relative">
@@ -160,6 +159,7 @@ export function Signup() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
+                      autoComplete="email"
                       className="w-full border border-white/15 text-white placeholder:text-white/25 rounded-xl pl-11 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E91E63]/70 transition-all"
                       style={{ background: "rgba(255,255,255,0.06)" }}
                       required
@@ -167,7 +167,6 @@ export function Signup() {
                   </div>
                 </div>
 
-                {/* Password */}
                 <div>
                   <label className="text-white/50 text-xs font-medium uppercase tracking-wide mb-1.5 block">Password</label>
                   <div className="relative">
@@ -177,6 +176,7 @@ export function Signup() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Create a strong password"
+                      autoComplete="new-password"
                       className="w-full border border-white/15 text-white placeholder:text-white/25 rounded-xl pl-11 pr-12 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E91E63]/70 transition-all"
                       style={{ background: "rgba(255,255,255,0.06)" }}
                       required
@@ -188,7 +188,6 @@ export function Signup() {
                   <PasswordStrength password={password} />
                 </div>
 
-                {/* Terms */}
                 <label className="flex items-start gap-3 cursor-pointer">
                   <div
                     onClick={() => setAgreed(!agreed)}
@@ -197,9 +196,10 @@ export function Signup() {
                     {agreed && <CheckCircle className="w-3.5 h-3.5 text-white" />}
                   </div>
                   <span className="text-white/40 text-xs leading-relaxed">
-                    I agree to the{" "}
-                    <Link to="/terms" className="text-white/70 underline">Terms of Service</Link> and{" "}
-                    <Link to="/privacy-policy" className="text-white/70 underline">Privacy Policy</Link>
+                    I have read and agree to the{" "}
+                    <Link to="/terms" className="text-white/80 underline underline-offset-2 hover:text-[#E91E63] transition-colors font-medium">Terms of Service</Link>
+                    {" "}and{" "}
+                    <Link to="/privacy-policy" className="text-white/80 underline underline-offset-2 hover:text-[#E91E63] transition-colors font-medium">Privacy Policy</Link>
                   </span>
                 </label>
 
@@ -223,7 +223,6 @@ export function Signup() {
             </div>
           )}
 
-          {/* ── STEP 2: OTP ── */}
           {step === "otp" && (
             <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl">
               <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#E91E63]/30 to-[#FF5722]/30 border border-white/20 mx-auto mb-5">
@@ -245,10 +244,8 @@ export function Signup() {
                       value={digit}
                       onChange={(e) => handleOtpChange(e.target.value, i)}
                       onKeyDown={(e) => handleOtpKeyDown(e, i)}
-                      className={`w-11 h-13 text-center text-xl font-bold rounded-xl border-2 outline-none transition-all ${
-                        digit
-                          ? "border-[#E91E63] text-white bg-[#E91E63]/20"
-                          : "border-white/20 text-white bg-white/8"
+                      className={`w-11 text-center text-xl font-bold rounded-xl border-2 outline-none transition-all ${
+                        digit ? "border-[#E91E63] text-white" : "border-white/20 text-white"
                       } focus:border-[#E91E63] focus:scale-105`}
                       style={{ background: digit ? "rgba(233,30,99,0.15)" : "rgba(255,255,255,0.06)", height: 52 }}
                     />
@@ -293,9 +290,7 @@ export function Signup() {
           {step === "form" && (
             <p className="text-center text-white/40 text-sm mt-6">
               Already have an account?{" "}
-              <Link to="/login" className="text-[#E91E63] font-semibold hover:text-pink-300 transition-colors">
-                Sign in
-              </Link>
+              <Link to="/login" className="text-[#E91E63] font-semibold hover:text-pink-300 transition-colors">Sign in</Link>
             </p>
           )}
         </div>
