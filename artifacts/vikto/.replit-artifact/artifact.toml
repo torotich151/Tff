@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Vikto"
+version = "1.0.0"
+id = "artifacts/vikto"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23500
+
+[services.development]
+run = "pnpm --filter @workspace/vikto run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/vikto", "run", "build" ]
+publicDir = "artifacts/vikto/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23500"
+BASE_PATH = "/"
