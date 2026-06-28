@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router";
 import { RootLayout } from "./layouts/RootLayout";
+import { Welcome } from "./pages/Welcome";
 import { Home } from "./pages/Home";
 import { Explore } from "./pages/Explore";
 import { Notifications } from "./pages/Notifications";
@@ -11,6 +12,9 @@ import { PostDetail } from "./pages/PostDetail";
 import { UserProfile } from "./pages/UserProfile";
 import { Login } from "./pages/Login";
 import { Signup } from "./pages/Signup";
+import { ForgotPassword } from "./pages/ForgotPassword";
+import { ProfileSetup } from "./pages/ProfileSetup";
+import { SuggestedUsers } from "./pages/SuggestedUsers";
 import { StoryViewer } from "./pages/StoryViewer";
 import { CreateStory } from "./pages/CreateStory";
 import { Reels } from "./pages/Reels";
@@ -27,8 +31,12 @@ import { AppLanguage } from "./pages/AppLanguage";
 import { InboxPrivacy } from "./pages/InboxPrivacy";
 
 export const router = createBrowserRouter([
+  { path: "/welcome", Component: Welcome },
   { path: "/login", Component: Login },
   { path: "/signup", Component: Signup },
+  { path: "/forgot-password", Component: ForgotPassword },
+  { path: "/profile-setup", Component: ProfileSetup },
+  { path: "/suggested", Component: SuggestedUsers },
   { path: "/story/:username", Component: StoryViewer },
   { path: "/create-story", Component: CreateStory },
   { path: "/reels", Component: Reels },
