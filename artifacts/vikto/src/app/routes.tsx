@@ -30,6 +30,7 @@ import { DownloadData } from "./pages/DownloadData";
 import { ReportProblem } from "./pages/ReportProblem";
 import { AppLanguage } from "./pages/AppLanguage";
 import { InboxPrivacy } from "./pages/InboxPrivacy";
+import { Pricing } from "./pages/Pricing";
 
 export const router = createBrowserRouter([
   // ── Public / Auth routes ──────────────────────────────────────────────
@@ -39,12 +40,13 @@ export const router = createBrowserRouter([
   { path: "/forgot-password", Component: ForgotPassword },
   { path: "/terms", Component: Terms },
   { path: "/privacy-policy", Component: PrivacyPolicy },
+  { path: "/pricing", Component: Pricing },
 
-  // ── Post-auth onboarding (requires login token but not full session) ──
+  // ── Post-auth onboarding ──────────────────────────────────────────────
   { path: "/profile-setup", Component: ProfileSetup },
   { path: "/suggested", Component: SuggestedUsers },
 
-  // ── Standalone routes (accessible once authenticated) ─────────────────
+  // ── Standalone protected routes ───────────────────────────────────────
   {
     path: "/story/:username",
     element: <ProtectedRoute><StoryViewer /></ProtectedRoute>,
