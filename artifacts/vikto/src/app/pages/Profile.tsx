@@ -75,24 +75,30 @@ export function Profile() {
   const maxLinks = isPremium ? 10 : isPlus ? 3 : 1;
   const visibleLinks = ALL_LINKS.slice(0, maxLinks);
 
-  const ringGradient = isBusiness || isEnterprise
-    ? "conic-gradient(from 0deg, #D97706, #F59E0B, #D97706)"
+  // Ring gradient — intentionally different colour from the badge so they don't clash.
+  // Premium badge = blue  → ring = emerald/teal (green) ✓
+  // Business badge = green → ring = indigo/blue               ✓
+  const ringGradient = isEnterprise
+    ? "conic-gradient(from 0deg, #B45309, #F59E0B, #B45309)"
+    : isBusiness
+    ? "conic-gradient(from 0deg, #4F46E5, #6366F1, #4F46E5)"
     : isCreator
     ? "conic-gradient(from 0deg, #EA580C, #F97316, #EA580C)"
     : isPremium
-    ? "conic-gradient(from 0deg, #1D4ED8, #EC4899, #1D4ED8)"
+    ? "conic-gradient(from 0deg, #059669, #14B8A6, #059669)"
     : isPlus
     ? "conic-gradient(from 0deg, #7C3AED, #A855F7, #7C3AED)"
     : "conic-gradient(from 0deg, #FBBF24, #EC4899, #FBBF24)";
 
+  // Header gradient — same philosophy: keep it distinct from the badge colour.
   const headerGradient = isEnterprise
-    ? "from-yellow-600 to-amber-500"
+    ? "from-purple-700 to-violet-600"
     : isBusiness
-    ? "from-blue-600 to-indigo-500"
+    ? "from-indigo-600 to-blue-600"
     : isCreator
     ? "from-orange-500 to-amber-500"
     : isPremium
-    ? "from-[#E91E63] to-[#FF5722]"
+    ? "from-emerald-600 to-teal-500"
     : isPlus
     ? "from-violet-600 to-[#E91E63]"
     : "from-[#E91E63] to-[#FF5722]";

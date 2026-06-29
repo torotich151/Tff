@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { ArrowLeft, Camera, X } from "lucide-react";
+import { ArrowLeft, Camera } from "lucide-react";
+
+// Returns true if the string contains any emoji character
+function containsEmoji(str: string): boolean {
+  return /\p{Extended_Pictographic}/u.test(str);
+}
+
+// Strips all emoji characters from a string
+function stripEmoji(str: string): string {
+  return str.replace(/\p{Extended_Pictographic}/gu, "");
+}
 
 export function EditProfile() {
   const navigate = useNavigate();
@@ -11,14 +21,23 @@ export function EditProfile() {
     website: "",
     location: "Montenegro",
   });
+  const [nameEmojiError, setNameEmojiError] = useState(false);
 
   const [profileImage, setProfileImage] = useState("https://i.pravatar.cc/150?img=30");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    if (name === "fullName") {
+      if (containsEmoji(value)) {
+        setNameEmojiError(true);
+        setFormData({ ...formData, fullName: stripEmoji(value) });
+      } else {
+        setNameEmojiError(false);
+        setFormData({ ...formData, fullName: value });
+      }
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   const handleSave = () => {
@@ -82,8 +101,11 @@ export function EditProfile() {
               name="fullName"
               value={formData.fullName}
               onChange={handleChange}
-              className="w-full text-gray-900 focus:outline-none"
+              className={`w-full text-gray-900 focus:outline-none ${nameEmojiError ? "text-red-600" : ""}`}
             />
+            {nameEmojiError && (
+              <p className="mt-1 text-xs text-red-500">⚠ Emojis are not allowed in display names</p>
+            )}
           </div>
           <div className="p-4 border-b border-gray-100">
             <label className="text-xs text-gray-500 font-medium block mb-2">Username</label>

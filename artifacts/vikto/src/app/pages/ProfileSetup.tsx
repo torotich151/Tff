@@ -24,6 +24,16 @@ function genUsername(email: string) {
   return email.split("@")[0].toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 20);
 }
 
+// Returns true if the string contains any emoji character
+function containsEmoji(str: string): boolean {
+  return /\p{Extended_Pictographic}/u.test(str);
+}
+
+// Strips all emoji characters from a string
+function stripEmoji(str: string): string {
+  return str.replace(/\p{Extended_Pictographic}/gu, "");
+}
+
 type Step = 1 | 2 | 3 | 4;
 
 const STEPS = [
@@ -42,6 +52,7 @@ export function ProfileSetup() {
 
   const [photo, setPhoto] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [nameEmojiError, setNameEmojiError] = useState(false);
   const [username, setUsername] = useState(genUsername(storedEmail));
   const [bio, setBio] = useState("");
   const [phone, setPhone] = useState("");
@@ -238,15 +249,38 @@ export function ProfileSetup() {
                 <p className="text-white/40 text-sm mb-5">Tell the world who you are</p>
               </div>
 
-              <InputField
-                label="Full name"
-                icon={User}
-                value={name}
-                onChange={setName}
-                placeholder="Your display name"
-                maxLength={50}
-                rightLabel={`${name.length}/50`}
-              />
+              <div>
+                <div className="flex justify-between mb-1.5">
+                  <label className="text-white/50 text-xs font-medium uppercase tracking-wide">Full name</label>
+                  <span className="text-white/25 text-xs">{name.length}/50</span>
+                </div>
+                <div className="relative">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" style={{ width: 16, height: 16 }} />
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => {
+                      const raw = e.target.value.slice(0, 50);
+                      if (containsEmoji(raw)) {
+                        setNameEmojiError(true);
+                        setName(stripEmoji(raw).slice(0, 50));
+                      } else {
+                        setNameEmojiError(false);
+                        setName(raw);
+                      }
+                    }}
+                    placeholder="Your display name"
+                    maxLength={50}
+                    className={`w-full border text-white placeholder:text-white/25 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 transition-all ${nameEmojiError ? "border-red-400/60 focus:ring-red-400/40" : "border-white/15 focus:ring-[#E91E63]/70"}`}
+                    style={{ background: "rgba(255,255,255,0.06)" }}
+                  />
+                </div>
+                {nameEmojiError && (
+                  <p className="mt-1.5 text-xs text-red-400 flex items-center gap-1">
+                    <span>⚠</span> Emojis are not allowed in display names
+                  </p>
+                )}
+              </div>
 
               <div>
                 <label className="text-white/50 text-xs font-medium uppercase tracking-wide mb-1.5 block">Username</label>
