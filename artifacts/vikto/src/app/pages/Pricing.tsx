@@ -7,6 +7,7 @@ import {
   TrendingUp, Gift, Repeat, BookMarked, Bell, RefreshCw
 } from "lucide-react";
 import { useApp, SubscriptionTier, TIER_ORDER, TIER_META, hasTier } from "../context/AppContext";
+import { VerifiedBadge } from "../components/VerifiedBadge";
 import { detectCurrency, convertPrice, CurrencyInfo, CURRENCIES } from "../utils/currency";
 
 type Billing = "monthly" | "annual";
@@ -188,17 +189,21 @@ function ProfilePreviewModal({ tier, onClose }: { tier: SubscriptionTier; onClos
           <div className="px-5 pb-5">
             <div className="flex items-end justify-between -mt-10 mb-4">
               <div className="relative">
-                <div className={`w-20 h-20 rounded-2xl border-4 ${preview.avatarRing} flex items-center justify-center text-3xl font-black text-white shadow-xl`}
-                  style={{ background: `linear-gradient(135deg,${meta.color},${meta.color}88)` }}>
-                  A
+                {/* Real profile photo instead of letter initial */}
+                <div className={`w-20 h-20 rounded-2xl border-4 ${preview.avatarRing} shadow-xl overflow-hidden`}>
+                  <img
+                    src="https://i.pravatar.cc/150?img=30"
+                    alt="Profile"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 {tier !== "free" && (
                   <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-green-400 border-2 border-[#16213e]" />
                 )}
-                {(tier === "plus" || tier === "premium" || tier === "creator" || tier === "business" || tier === "enterprise") && (
-                  <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full border-2 border-[#16213e] text-xs flex items-center justify-center"
-                    style={{ background: meta.color }}>
-                    {TIER_META[tier].badge.split(" ")[0] || "✦"}
+                {/* Scalloped tier badge in top-right corner */}
+                {tier !== "free" && (
+                  <div className="absolute -top-2 -right-2">
+                    <VerifiedBadge tier={tier} size={22} />
                   </div>
                 )}
               </div>
@@ -214,10 +219,9 @@ function ProfilePreviewModal({ tier, onClose }: { tier: SubscriptionTier; onClos
 
             <div className="flex items-center gap-2 mb-1">
               <span className="text-white font-bold text-base">Alex Johnson</span>
-              {preview.badge && (
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: `${preview.badgeColor}22`, color: preview.badgeColor }}>
-                  {preview.badge}
-                </span>
+              {/* Inline scalloped badge next to name */}
+              {tier !== "free" && (
+                <VerifiedBadge tier={tier} size={18} />
               )}
             </div>
             <p className="text-white/40 text-xs mb-2">@alexj{tier !== "free" && tier !== "plus" ? " · alexj.chatme.app" : ""}</p>

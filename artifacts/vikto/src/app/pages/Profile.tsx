@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { MediaViewer } from "../components/MediaViewer";
 import { useApp, hasTier, TIER_META } from "../context/AppContext";
+import { VerifiedBadge } from "../components/VerifiedBadge";
 
 const ALL_LINKS = [
   "vibehub.me/armenam",
@@ -74,15 +75,15 @@ export function Profile() {
   const maxLinks = isPremium ? 10 : isPlus ? 3 : 1;
   const visibleLinks = ALL_LINKS.slice(0, maxLinks);
 
-  const avatarRingClass = isBusiness || isEnterprise
-    ? "from-yellow-400 via-amber-400 to-yellow-500"
+  const ringGradient = isBusiness || isEnterprise
+    ? "conic-gradient(from 0deg, #D97706, #F59E0B, #D97706)"
     : isCreator
-    ? "from-orange-400 via-amber-400 to-orange-500"
+    ? "conic-gradient(from 0deg, #EA580C, #F97316, #EA580C)"
     : isPremium
-    ? "from-[#E91E63] via-pink-400 to-rose-500"
+    ? "conic-gradient(from 0deg, #1D4ED8, #EC4899, #1D4ED8)"
     : isPlus
-    ? "from-violet-400 via-purple-400 to-violet-600"
-    : "from-yellow-400 to-pink-600";
+    ? "conic-gradient(from 0deg, #7C3AED, #A855F7, #7C3AED)"
+    : "conic-gradient(from 0deg, #FBBF24, #EC4899, #FBBF24)";
 
   const headerGradient = isEnterprise
     ? "from-yellow-600 to-amber-500"
@@ -145,19 +146,23 @@ export function Profile() {
       <div className={`bg-gradient-to-b ${headerGradient} px-4 pb-6 pt-4`}>
         <div className="flex items-start gap-4 mb-4">
           {/* Avatar with tier ring */}
-          <div className="relative">
-            <div className={`w-24 h-24 rounded-full p-0.5 bg-gradient-to-br ${avatarRingClass} ${isPlus ? "shadow-lg shadow-violet-500/30" : ""} ${isPremium && !isCreator ? "shadow-lg shadow-pink-500/30" : ""} ${isCreator ? "shadow-lg shadow-orange-500/30" : ""}`}
-              style={isPlus ? { animation: "spin 4s linear infinite" } : undefined}
-            >
-              <img
-                src="https://i.pravatar.cc/150?img=30"
-                alt="Profile"
-                className="w-full h-full rounded-full border-3 border-white object-cover"
-                style={{ animation: "none" }}
-              />
-            </div>
-            {/* Online indicator */}
-            <div className="absolute bottom-1 right-1 w-5 h-5 bg-green-500 rounded-full border-3 border-white" />
+          <div className="relative w-24 h-24">
+            {/* Spinning gradient ring (behind avatar) */}
+            <div
+              className={isPlus ? "absolute inset-0 rounded-full animate-spin" : "absolute inset-0 rounded-full"}
+              style={{ background: ringGradient, animationDuration: "3s" }}
+            />
+            {/* White gap between ring and photo */}
+            <div className="absolute rounded-full bg-white" style={{ inset: "3px" }} />
+            {/* Real profile photo */}
+            <img
+              src="https://i.pravatar.cc/150?img=30"
+              alt="Profile"
+              className="absolute rounded-full object-cover"
+              style={{ top: "3px", left: "3px", right: "3px", bottom: "3px", width: "calc(100% - 6px)", height: "calc(100% - 6px)" }}
+            />
+            {/* Online dot */}
+            <div className="absolute bottom-0.5 right-0.5 w-5 h-5 bg-green-500 rounded-full border-2 border-white" style={{ zIndex: 10 }} />
           </div>
 
           {/* Name / Badge / Handle */}
@@ -165,51 +170,27 @@ export function Profile() {
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h2 className="font-bold text-xl">Armenam</h2>
 
-              {/* Verified badge — Premium+ only */}
-              {isPremium && !isCreator && !isBusiness && (
-                <div title="Verified (Premium)">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="10" fill="#1877F2" />
-                    <path d="M8 12l2.5 2.5L16 9" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-              )}
-
-              {/* Creator badge */}
-              {isCreator && !isBusiness && (
-                <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "#F9731644", color: "#F97316" }}>
-                  🎨 Creator
-                </span>
-              )}
-
-              {/* Business badge */}
-              {isBusiness && !isEnterprise && (
-                <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "#2563EB44", color: "#FACC15" }}>
-                  ⭐ Business
-                </span>
-              )}
-
-              {/* Enterprise badge */}
-              {isEnterprise && (
-                <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "#F59E0B44", color: "#F59E0B" }}>
-                  ♦ Enterprise
-                </span>
-              )}
-
-              {/* Plus badge (when only Plus, not higher) */}
+              {/* Tier badge — each tier has its own scalloped verified badge */}
               {isPlus && !isPremium && (
-                <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "#8B5CF644", color: "#C4B5FD" }}>
-                  ✦ Plus
-                </span>
+                <VerifiedBadge tier="plus" size={22} />
+              )}
+              {isPremium && !isCreator && (
+                <VerifiedBadge tier="premium" size={22} />
+              )}
+              {isCreator && !isBusiness && (
+                <VerifiedBadge tier="creator" size={22} />
+              )}
+              {isBusiness && !isEnterprise && (
+                <VerifiedBadge tier="business" size={22} />
+              )}
+              {isEnterprise && (
+                <VerifiedBadge tier="enterprise" size={22} />
               )}
 
-              {/* Lock icon for free users — tap to see what badge they'd get */}
+              {/* Ghost/locked badge for free users — tapping goes to pricing */}
               {isFree && (
-                <button onClick={() => navigate("/pricing")} title="Get verified" className="opacity-60 hover:opacity-100 transition-opacity">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="10" fill="rgba(255,255,255,0.3)" />
-                    <path d="M9 12.5L11 14.5L15 10" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 1" />
-                  </svg>
+                <button onClick={() => navigate("/pricing")} title="Get verified" className="opacity-40 hover:opacity-70 transition-opacity">
+                  <VerifiedBadge tier="premium" size={22} />
                 </button>
               )}
             </div>

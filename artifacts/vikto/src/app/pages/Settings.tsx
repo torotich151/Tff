@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { AccountSwitcher } from "../components/AccountSwitcher";
 import { useApp, hasTier, TIER_META, TIER_ORDER, SubscriptionTier } from "../context/AppContext";
+import { VerifiedBadge } from "../components/VerifiedBadge";
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -76,12 +77,9 @@ export function Settings() {
         <Link to="/profile" className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm flex items-center gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
           <div className="relative flex-shrink-0">
             <img src="https://i.pravatar.cc/150?img=30" alt="Profile" className="w-14 h-14 rounded-full object-cover border-2 border-pink-500" />
-            {isPremium && (
-              <div className="absolute -bottom-0.5 -right-0.5">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#1877F2" />
-                  <path d="M8 12l2.5 2.5L16 9" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+            {subscriptionTier !== "free" && (
+              <div className="absolute -bottom-1 -right-1">
+                <VerifiedBadge tier={subscriptionTier} size={20} />
               </div>
             )}
           </div>
