@@ -324,21 +324,50 @@ export function CreatePost() {
 
           {selectedTheme.id === 0 ? (
             <textarea
-              value={caption} onChange={(e) => setCaption(e.target.value)}
+              value={caption}
+              onChange={(e) => setCaption(e.target.value.slice(0, MAX_CHARS))}
               placeholder="What's on your mind?"
               className="w-full bg-transparent resize-none focus:outline-none text-gray-800 dark:text-white placeholder-gray-400 text-base"
               rows={4}
+              maxLength={MAX_CHARS}
             />
           ) : (
             <div className="rounded-xl p-4 mb-2" style={{ background: selectedTheme.gradient }}>
               <textarea
-                value={caption} onChange={(e) => setCaption(e.target.value)}
+                value={caption}
+                onChange={(e) => setCaption(e.target.value.slice(0, MAX_CHARS))}
                 placeholder="What's on your mind?"
                 className="w-full bg-transparent resize-none focus:outline-none placeholder-white/70 text-base font-semibold text-white"
                 rows={4}
+                maxLength={MAX_CHARS}
               />
             </div>
           )}
+
+          {/* Character counter + tier limit info */}
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center gap-1.5">
+              {caption.length >= MAX_CHARS * 0.9 && (
+                <span className={`text-xs font-semibold ${caption.length >= MAX_CHARS ? "text-red-500" : "text-orange-500"}`}>
+                  {caption.length >= MAX_CHARS ? "Limit reached" : "Near limit"}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={`text-xs tabular-nums ${caption.length >= MAX_CHARS ? "text-red-500 font-bold" : caption.length >= MAX_CHARS * 0.9 ? "text-orange-500 font-semibold" : "text-gray-400"}`}>
+                {caption.length}/{MAX_CHARS}
+              </span>
+              {!hasTier(subscriptionTier, "premium") && (
+                <button
+                  onClick={() => navigate("/pricing")}
+                  className="flex items-center gap-1 text-[10px] text-[#E91E63] font-semibold px-2 py-0.5 rounded-full bg-pink-50 hover:bg-pink-100 transition-colors"
+                >
+                  <Crown className="w-2.5 h-2.5" />
+                  {hasTier(subscriptionTier, "plus") ? "5K on Premium" : "1K on Plus"}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Photo Grid */}
